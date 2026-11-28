@@ -237,7 +237,7 @@ class IDEMainWindow(QMainWindow):
 
     def _handle_find_replace(self):
         string_to_find = ""
-        if self.central_widget.tab_widget.count() > 0 and not self.central_widget.is_game_properties_tab(self.central_widget.tab_widget.currentIndex()):
+        if self.central_widget.tab_widget.count() > 0 and self.central_widget.is_file_editing_tab(self.central_widget.tab_widget.currentIndex()):
             file_edit_widget: FileEditWidget = self.central_widget.tab_widget.currentWidget()
             string_to_find = file_edit_widget.sci.selectedText()
         self.find_replace_dialog = FindReplaceDialog(string_to_find, self)

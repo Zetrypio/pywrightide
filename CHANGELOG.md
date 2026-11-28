@@ -21,6 +21,7 @@
 * Find/Replace Dialog is no longer resizable.
 * Added Undo and Redo buttons to the toolbar.
 * Fixed the crash when trying to pick an icon from the Create New Game dialog.
+* Fixed a crash that'd occur when trying to open Find/Replace Dialog when the current tab was an Image Viewer tab.
 
 ## Version 1.5 - 30.11.2025
 
