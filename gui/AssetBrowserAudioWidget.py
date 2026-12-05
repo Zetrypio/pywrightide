@@ -13,6 +13,7 @@ from data import IconThemes
 
 MUSIC_FOLDER_NAME = "music"
 SFX_FOLDER_NAME = "sfx"
+ACCEPTED_TYPES = (".ogg", ".wav")
 
 
 class AudioType(Enum):
@@ -146,7 +147,7 @@ class AssetBrowserAudioWidget(QWidget):
         if not folder_path.exists() or not folder_path.is_dir():
             return
 
-        items = [x.stem for x in folder_path.iterdir() if x.suffix == ".ogg"]
+        items = [x.stem for x in folder_path.iterdir() if x.suffix.lower() in ACCEPTED_TYPES]
 
         self._audio_list_model.clear()
 
@@ -271,7 +272,9 @@ class AssetBrowserAudioWidget(QWidget):
         selected_index = self._audio_list_view.selectedIndexes()[0].row()
         selected_music = self._audio_list_model.item(selected_index).text()
 
-        file_path = folder_path / "{}.ogg".format(selected_music)
+        file_path = self._get_audio_file_path(folder_path, selected_music)
+        if file_path is None:
+            return
 
         self._currently_playing_index = self._audio_list_view.selectedIndexes()[0]
         self._currently_playing_folder = folder_text
@@ -279,6 +282,20 @@ class AssetBrowserAudioWidget(QWidget):
 
         # Construct a path for the Music
         self.audio_play_requested.emit(str(file_path))
+
+    def _get_audio_file_path(self, folder_path: Path, audio: str) -> Path|None:
+        for extension in ACCEPTED_TYPES:
+            # extension should already contain the dot "."
+            file_path: Path = folder_path / f"{audio}{extension}"
+            if file_path.exists():
+                return file_path
+            # Do we care about uppercase/lowercase or not?
+            # It doesn't really matter on Windows, but is important on Linux.
+            # Some PyWright games do have .WAV files (with uppercase file extension)
+            file_path = folder_path / f"{audio}{extension.upper()}"
+            if file_path.exists():
+                return file_path
+        return None
 
     def _get_audio_icon_name(self) -> str:
         return IconThemes.icon_path_from_theme(IconThemes.ICON_NAME_AUDIO_FILE

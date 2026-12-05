@@ -95,11 +95,12 @@ class AssetBrowserRootWidget(QDockWidget):
             pygame.mixer.stop()
             self.sfx_browser.unset_currently_playing_icon()
             self.music_browser.unset_currently_playing_icon()
-        pygame.mixer.music.load(path)
-        pygame.mixer.music.play()
+        # Using pygame.mixer.Sound and not pygame.mixer.music to avoid unwanted loops
+        sound = pygame.mixer.Sound(path)
+        sound.play()
 
     def _handle_audio_player_stop(self):
-        pygame.mixer.music.stop()
+        pygame.mixer.stop()
 
     def _check_pygame_events(self):
         if not pygame.get_init():
@@ -118,8 +119,8 @@ class AssetBrowserRootWidget(QDockWidget):
     def deinit(self):
         self._pymixer_check_timer.stop()
         while pygame.mixer.get_busy():
-            # Wait until mixer is not busy
-            pass
+            # Don't wait until mixer is not busy, stop it immediately
+            pygame.mixer.stop()
         pygame.quit()
 
     def _handle_top_level(self, top_level: bool):
